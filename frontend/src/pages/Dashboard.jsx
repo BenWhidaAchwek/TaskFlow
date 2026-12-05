@@ -4,105 +4,82 @@ import TaskCard from "../components/TaskCard";
 import AddTask from "../components/AddTask";
 import "./Dashboard.css";
 
-function Dashboard() {
-
-  // Liste initiale des tâches (données temporaires)
-  const [tasks, setTasks] = useState([
-    {
-      id: 1,
-      title: "Complete DevOps Lab",
-      description: "Finish the Task Flow frontend",
-      status: "In Progress",
-      priority: "High"
-    },
-    {
-      id: 2,
-      title: "Study React",
-      description: "Learn React components and hooks",
-      status: "To Do",
-      priority: "Medium"
-    },
-    {
-      id: 3,
-      title: "Create GitHub repository",
-      description: "Upload the project to GitHub",
-      status: "Completed",
-      priority: "Low"
-    }
-  ]);
-
-  // Contrôle l'affichage du formulaire
+function Dashboard({ tasks, onAddTask, onDelete, onEdit }) {
   const [showAddForm, setShowAddForm] = useState(false);
 
-  // Ajouter une nouvelle tâche
   const handleAddTask = (newTask) => {
-    setTasks([...tasks, newTask]);
+    onAddTask(newTask);
     setShowAddForm(false);
   };
 
-  // Supprimer une tâche
-  const handleDelete = (id) => {
-    setTasks(tasks.filter(task => task.id !== id));
-  };
-
-  // Modifier le titre d'une tâche
-  const handleEdit = (task) => {
-    const newTitle = prompt(
-      "Enter the new task title:",
-      task.title
-    );
-
-    if (newTitle && newTitle.trim()) {
-      setTasks(tasks.map(t =>
-        t.id === task.id
-          ? { ...t, title: newTitle.trim() }
-          : t
-      ));
-    }
-  };
-
-  // Calcul automatique des statistiques
   const stats = [
     {
       title: "Total Tasks",
       number: tasks.length,
-      color: "#6c63ff"
+      symbol: "T",
+      color: "purple"
     },
     {
       title: "To Do",
-      number: tasks.filter(t => t.status === "To Do").length,
-      color: "#f39c12"
+      number: tasks.filter((t) => t.status === "To Do").length,
+      symbol: "D",
+      color: "orange"
     },
     {
       title: "In Progress",
-      number: tasks.filter(t => t.status === "In Progress").length,
-      color: "#3498db"
+      number: tasks.filter((t) => t.status === "In Progress").length,
+      symbol: "P",
+      color: "blue"
     },
     {
       title: "Completed",
-      number: tasks.filter(t => t.status === "Completed").length,
-      color: "#2ecc71"
+      number: tasks.filter((t) => t.status === "Completed").length,
+      symbol: "C",
+      color: "green"
     }
   ];
+
+  const completedTasks = tasks.filter(
+    (task) => task.status === "Completed"
+  ).length;
+
+  const progress = tasks.length > 0
+    ? Math.round((completedTasks / tasks.length) * 100)
+    : 0;
 
   return (
     <div className="dashboard-content">
 
-      {/* Message de bienvenue */}
-      <div className="welcome-section">
-        <h1>Welcome to Task Flow!</h1>
-        <p>Manage your tasks and stay productive.</p>
-      </div>
+      <section className="welcome-section">
+        <div className="welcome-text">
+          <span className="welcome-tag">YOUR PRODUCTIVITY SPACE</span>
+          <h1>Welcome back to Task Flow!</h1>
+          <p>
+            Organize your work, achieve your goals
+            and make every day count.
+          </p>
+        </div>
 
-      {/* Bouton pour afficher le formulaire */}
-      <button
-        className="add-task-button"
-        onClick={() => setShowAddForm(true)}
-      >
-        + Add New Task
-      </button>
+        <div className="welcome-decoration">
+          <div className="decoration-circle"></div>
+          <div className="decoration-square"></div>
+        </div>
+      </section>
 
-      {/* Formulaire d'ajout */}
+      <section className="dashboard-actions">
+        <div>
+          <h2>Overview</h2>
+          <p>Here is what's happening with your tasks.</p>
+        </div>
+
+        <button
+          className="add-task-button"
+          onClick={() => setShowAddForm(true)}
+        >
+          <span>+</span> Add New Task
+        </button>
+      </section>
+
       {showAddForm && (
         <AddTask
           onAdd={handleAddTask}
@@ -110,35 +87,96 @@ function Dashboard() {
         />
       )}
 
-      {/* Statistiques */}
-      <div className="stats-container">
-        {stats.map((stat, index) => (
-          <div className="stat-card" key={index}>
-            <h3>{stat.title}</h3>
-            <h2 style={{ color: stat.color }}>
-              {stat.number}
-            </h2>
+      <section className="stats-container">
+        {stats.map((stat) => (
+          <div
+            className={`stat-card stat-${stat.color}`}
+            key={stat.title}
+          >
+            <div className="stat-card-top">
+              <span className="stat-icon">{stat.symbol}</span>
+              <span className="stat-label">{stat.title}</span>
+            </div>
+
+            <h2>{stat.number}</h2>
+
+            <p className="stat-description">
+              {stat.title === "Total Tasks"
+                ? "Tasks in your workspace"
+                : `${stat.title} tasks`}
+            </p>
           </div>
         ))}
-      </div>
+      </section>
 
-      {/* Liste des tâches */}
-      <div className="tasks-section">
-        <h2>Recent Tasks</h2>
+      <section className="progress-section">
+        <div className="progress-info">
+          <div>
+            <h2>Your progress</h2>
+            <p>Keep going! Every completed task counts.</p>
+          </div>
 
-        {tasks.map(task => (
-          <TaskCard
-            key={task.id}
-            task={task}
-            onEdit={handleEdit}
-            onDelete={handleDelete}
+          <strong>{progress}%</strong>
+        </div>
+
+        <div
+          className="progress-track"
+          role="progressbar"
+          aria-valuenow={progress}
+          aria-valuemin="0"
+          aria-valuemax="100"
+        >
+          <div
+            className="progress-fill"
+            style={{ width: `${progress}%` }}
           />
-        ))}
+        </div>
 
-        {tasks.length === 0 && (
-          <p>No tasks available. Add your first task!</p>
-        )}
-      </div>
+        <p className="progress-caption">
+          {completedTasks} of {tasks.length} tasks completed
+        </p>
+      </section>
+
+      <section className="tasks-section">
+        <div className="tasks-section-header">
+          <div>
+            <h2>Recent Tasks</h2>
+            <p>Stay on top of your latest activities.</p>
+          </div>
+
+          <span className="task-count">
+            {tasks.length} tasks
+          </span>
+        </div>
+
+        <div className="tasks-list">
+          {tasks.map((task) => (
+            <TaskCard
+              key={task.id}
+              task={task}
+              onEdit={onEdit}
+              onDelete={onDelete}
+            />
+          ))}
+
+          {tasks.length === 0 && (
+            <div className="empty-tasks">
+              <div className="empty-decoration"></div>
+              <h3>No tasks yet</h3>
+              <p>
+                Add your first task and start being productive.
+              </p>
+
+              <button
+                className="add-task-button"
+                onClick={() => setShowAddForm(true)}
+              >
+                + Create your first task
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
 
     </div>
   );

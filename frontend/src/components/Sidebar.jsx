@@ -1,40 +1,59 @@
 
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import "./Sidebar.css";
 
 function Sidebar() {
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    const confirmLogout = window.confirm(
+      "Are you sure you want to log out?"
+    );
+
+    if (confirmLogout) {
+      navigate("/login");
+    }
+  };
+
   return (
     <aside className="sidebar">
-
-      {/* Logo */}
       <div className="sidebar-logo">
-        <h2>Task Flow</h2>
+        <div className="logo-icon">T</div>
+        <span>Task Flow</span>
       </div>
 
-      {/* Navigation */}
-      <nav className="sidebar-nav">
+      <div className="sidebar-menu">
+        <p className="menu-label">MENU</p>
 
-        <NavLink to="/" className="nav-link">
-          Dashboard
-        </NavLink>
+        <nav className="sidebar-nav">
+          <NavLink to="/" end className="sidebar-link">
+            <span className="nav-icon">D</span>
+            <span>Dashboard</span>
+          </NavLink>
 
-        <NavLink to="/tasks" className="nav-link">
-          All Tasks
-        </NavLink>
+          <NavLink to="/tasks" className="sidebar-link">
+            <span className="nav-icon">T</span>
+            <span>All Tasks</span>
+          </NavLink>
 
-        <NavLink to="/completed" className="nav-link">
-          Completed
-        </NavLink>
+          <NavLink to="/completed" className="sidebar-link">
+            <span className="nav-icon">C</span>
+            <span>Completed</span>
+          </NavLink>
+        </nav>
+      </div>
 
-      </nav>
-
-      {/* Logout */}
       <div className="sidebar-bottom">
-        <button className="logout-btn">
-          Logout
+        <div className="sidebar-divider"></div>
+
+        <button
+          className="logout-button"
+          onClick={handleLogout}
+        >
+          <span className="nav-icon">L</span>
+          <span>Logout</span>
         </button>
       </div>
-
     </aside>
   );
 }
