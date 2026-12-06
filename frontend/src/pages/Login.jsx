@@ -1,18 +1,37 @@
 
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { loginUser } from "../services/api";
 import "./Login.css";
 
 function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const navigate = useNavigate();
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Pour le moment, nous testons uniquement le formulaire.
-    alert("Login form submitted!");
-  };
+    setError("");
+    setLoading(true);
+
+    try {
+        const data = await loginUser(email, password);
+
+        // Sauvegarder le token et les informations utilisateur
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("user", JSON.stringify(data.user));
+
+        // Rediriger vers le Dashboard
+        navigate("/");
+    } catch (err) {
+        setError(err.message);
+    } finally {
+        setLoading(false);
+    }
+};
 
   return (
     <div className="login-page">
@@ -61,9 +80,9 @@ function Login() {
               Forgot password?
             </a>
           </div>
-
-          <button type="submit" className="login-button">
-            Sign In
+        {error && <p className="error-message">{error}</p>}     
+          <button type="submit" className="login-button" disabled={loading}>
+            {loading ? "Signing in..." : "Sign In"}
           </button>
 
         </form>

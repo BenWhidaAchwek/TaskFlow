@@ -1,5 +1,6 @@
+
 import Register from "./pages/Register";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 
 import Sidebar from "./components/Sidebar";
@@ -12,51 +13,70 @@ import Login from "./pages/Login";
 
 import EditTask from "./components/EditTask";
 
+import {
+  getTasks,
+  addTask,
+  updateTask,
+  deleteTask
+} from "./services/api";
+
 import "./App.css";
 
 function App() {
   const location = useLocation();
 
   const [selectedTask, setSelectedTask] = useState(null);
+  const [tasks, setTasks] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  // État partagé : toutes les tâches de l'application
-  const [tasks, setTasks] = useState([
-    {
-      id: 1,
-      title: "Complete DevOps Lab",
-      description: "Finish the Task Flow frontend",
-      status: "In Progress",
-      priority: "High"
-    },
-    {
-      id: 2,
-      title: "Study React",
-      description: "Learn React components and hooks",
-      status: "To Do",
-      priority: "Medium"
-    },
-    {
-      id: 3,
-      title: "Create GitHub repository",
-      description: "Upload the project to GitHub",
-      status: "Completed",
-      priority: "Low"
+  // Charger les tâches lorsque l'utilisateur est connecté
+  const loadTasks = async () => {
+    try {
+      setError("");
+      const data = await getTasks();
+      setTasks(data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
     }
-  ]);
-
-  // Ajouter une tâche
-  const handleAddTask = (newTask) => {
-    setTasks((previousTasks) => [
-      ...previousTasks,
-      newTask
-    ]);
   };
 
-  // Supprimer une tâche
-  const handleDelete = (id) => {
-    setTasks((previousTasks) =>
-      previousTasks.filter((task) => task.id !== id)
-    );
+  useEffect(() => {
+    if (location.pathname === "/login" ||
+        location.pathname === "/register") {
+      setLoading(false);
+      return;
+    }
+
+    if (localStorage.getItem("token")) {
+      loadTasks();
+    } else {
+      setLoading(false);
+    }
+  }, [location.pathname]);
+
+  // Ajouter une tâche dans PostgreSQL
+  const handleAddTask = async (newTask) => {
+    try {
+      const createdTask = await addTask(newTask);
+      setTasks((previousTasks) => [...previousTasks, createdTask]);
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  // Supprimer une tâche de PostgreSQL
+  const handleDelete = async (id) => {
+    try {
+      await deleteTask(id);
+      setTasks((previousTasks) =>
+        previousTasks.filter((task) => task.id !== id)
+      );
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
   // Ouvrir la fenêtre de modification
@@ -64,29 +84,42 @@ function App() {
     setSelectedTask(task);
   };
 
-  // Enregistrer les modifications
-  const handleSaveEdit = (updatedTask) => {
-    setTasks((previousTasks) =>
-      previousTasks.map((task) =>
-        task.id === updatedTask.id ? updatedTask : task
-      )
-    );
+  // Enregistrer les modifications dans PostgreSQL
+  const handleSaveEdit = async (updatedTask) => {
+    try {
+      const savedTask = await updateTask(
+        updatedTask.id,
+        updatedTask
+      );
 
-    setSelectedTask(null);
+      setTasks((previousTasks) =>
+        previousTasks.map((task) =>
+          task.id === savedTask.id ? savedTask : task
+        )
+      );
+
+      setSelectedTask(null);
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
-  // Afficher Login sans Sidebar ni Navbar
   if (location.pathname === "/login") {
-  return <Login />;
-}
+    return <Login />;
+  }
 
-if (location.pathname === "/register") {
-  return <Register />;
-}
+  if (location.pathname === "/register") {
+    return <Register />;
+  }
 
-  // Afficher les pages principales de TaskFlow
+  if (loading) {
+    return <p>Loading tasks...</p>;
+  }
+
   return (
     <div className="app-container">
+
+      {error && <p className="error-message">{error}</p>}
 
       {selectedTask && (
         <EditTask
@@ -99,7 +132,6 @@ if (location.pathname === "/register") {
       <Sidebar />
 
       <main className="main-content">
-
         <Navbar />
 
         <Routes>

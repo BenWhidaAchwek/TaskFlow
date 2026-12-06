@@ -48,9 +48,9 @@ function AllTasks({ tasks, onDelete, onEdit }) {
           onChange={(e) => setStatusFilter(e.target.value)}
         >
           <option value="All">All statuses</option>
-          <option value="To Do">To Do</option>
-          <option value="In Progress">In Progress</option>
-          <option value="Completed">Completed</option>
+          <option value="TODO">To Do</option>
+          <option value="IN_PROGRESS">In Progress</option>
+          <option value="DONE">Completed</option>
         </select>
 
         <select
@@ -58,9 +58,9 @@ function AllTasks({ tasks, onDelete, onEdit }) {
           onChange={(e) => setPriorityFilter(e.target.value)}
         >
           <option value="All">All priorities</option>
-          <option value="High">High</option>
-          <option value="Medium">Medium</option>
-          <option value="Low">Low</option>
+          <option value="HIGH">High</option>
+          <option value="MEDIUM">Medium</option>
+          <option value="LOW">Low</option>
         </select>
       </div>
 

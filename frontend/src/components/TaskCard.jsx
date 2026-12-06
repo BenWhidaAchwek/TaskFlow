@@ -2,6 +2,20 @@
 import "./TaskCard.css";
 
 function TaskCard({ task, onEdit, onDelete }) {
+
+  // Convertir les statuts techniques en libellés lisibles
+  const statusLabels = {
+    TODO: "To Do",
+    IN_PROGRESS: "In Progress",
+    DONE: "Completed"
+  };
+
+  const priorityLabels = {
+    LOW: "Low",
+    MEDIUM: "Medium",
+    HIGH: "High"
+  };
+
   return (
     <div className="task-card">
 
@@ -11,12 +25,12 @@ function TaskCard({ task, onEdit, onDelete }) {
       </div>
 
       <div className="task-details">
-        <span className={`task-status ${task.status.toLowerCase().replace(" ", "-")}`}>
-          {task.status}
+        <span className={`task-status ${task.status.toLowerCase().replace("_", "-")}`}>
+          {statusLabels[task.status] || task.status}
         </span>
 
         <span className={`task-priority ${task.priority.toLowerCase()}`}>
-          {task.priority}
+          {priorityLabels[task.priority] || task.priority}
         </span>
       </div>
 

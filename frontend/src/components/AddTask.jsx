@@ -5,10 +5,11 @@ import "./AddTask.css";
 function AddTask({ onAdd, onCancel }) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [status, setStatus] = useState("To Do");
-  const [priority, setPriority] = useState("Medium");
+  const [status, setStatus] = useState("TODO");
+  const [priority, setPriority] = useState("MEDIUM");
+  const [dueDate, setDueDate] = useState("");
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!title.trim()) {
@@ -17,14 +18,14 @@ function AddTask({ onAdd, onCancel }) {
     }
 
     const newTask = {
-      id: Date.now(),
       title: title.trim(),
       description: description.trim(),
       status,
-      priority
+      priority,
+      due_date: dueDate || null
     };
 
-    onAdd(newTask);
+    await onAdd(newTask);
     onCancel();
   };
 
@@ -78,9 +79,9 @@ function AddTask({ onAdd, onCancel }) {
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
               >
-                <option value="To Do">To Do</option>
-                <option value="In Progress">In Progress</option>
-                <option value="Completed">Completed</option>
+                <option value="TODO">To Do</option>
+                <option value="IN_PROGRESS">In Progress</option>
+                <option value="DONE">Completed</option>
               </select>
             </div>
 
@@ -90,12 +91,21 @@ function AddTask({ onAdd, onCancel }) {
                 value={priority}
                 onChange={(e) => setPriority(e.target.value)}
               >
-                <option value="Low">Low</option>
-                <option value="Medium">Medium</option>
-                <option value="High">High</option>
+                <option value="LOW">Low</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="HIGH">High</option>
               </select>
             </div>
 
+          </div>
+
+          <div className="add-form-group">
+            <label>Due Date</label>
+            <input
+              type="date"
+              value={dueDate}
+              onChange={(e) => setDueDate(e.target.value)}
+            />
           </div>
 
           <div className="add-modal-actions">

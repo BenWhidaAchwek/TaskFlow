@@ -5,8 +5,8 @@ import "./Completed.css";
 function Completed({ tasks, onDelete, onEdit }) {
   // Garder uniquement les tâches terminées
   const completedTasks = tasks.filter(
-    (task) => task.status === "Completed"
-  );
+  (task) => task.status === "DONE"
+    );
 
   return (
     <div className="completed-page">

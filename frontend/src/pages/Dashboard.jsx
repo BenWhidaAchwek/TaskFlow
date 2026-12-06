@@ -7,11 +7,12 @@ import "./Dashboard.css";
 function Dashboard({ tasks, onAddTask, onDelete, onEdit }) {
   const [showAddForm, setShowAddForm] = useState(false);
 
-  const handleAddTask = (newTask) => {
-    onAddTask(newTask);
+  const handleAddTask = async (newTask) => {
+    await onAddTask(newTask);
     setShowAddForm(false);
   };
 
+  // Statistiques des tâches
   const stats = [
     {
       title: "Total Tasks",
@@ -21,28 +22,30 @@ function Dashboard({ tasks, onAddTask, onDelete, onEdit }) {
     },
     {
       title: "To Do",
-      number: tasks.filter((t) => t.status === "To Do").length,
+      number: tasks.filter((t) => t.status === "TODO").length,
       symbol: "D",
       color: "orange"
     },
     {
       title: "In Progress",
-      number: tasks.filter((t) => t.status === "In Progress").length,
+      number: tasks.filter((t) => t.status === "IN_PROGRESS").length,
       symbol: "P",
       color: "blue"
     },
     {
       title: "Completed",
-      number: tasks.filter((t) => t.status === "Completed").length,
+      number: tasks.filter((t) => t.status === "DONE").length,
       symbol: "C",
       color: "green"
     }
   ];
 
+  // Nombre de tâches terminées
   const completedTasks = tasks.filter(
-    (task) => task.status === "Completed"
+    (task) => task.status === "DONE"
   ).length;
 
+  // Calcul du pourcentage de progression
   const progress = tasks.length > 0
     ? Math.round((completedTasks / tasks.length) * 100)
     : 0;

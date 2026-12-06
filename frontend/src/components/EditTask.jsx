@@ -3,12 +3,15 @@ import { useState } from "react";
 import "./EditTask.css";
 
 function EditTask({ task, onSave, onCancel }) {
-  const [title, setTitle] = useState(task.title);
-  const [description, setDescription] = useState(task.description);
-  const [status, setStatus] = useState(task.status);
-  const [priority, setPriority] = useState(task.priority);
+  const [title, setTitle] = useState(task.title || "");
+  const [description, setDescription] = useState(task.description || "");
+  const [status, setStatus] = useState(task.status || "TODO");
+  const [priority, setPriority] = useState(task.priority || "MEDIUM");
+  const [dueDate, setDueDate] = useState(
+    task.due_date ? String(task.due_date).slice(0, 10) : ""
+  );
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!title.trim()) {
@@ -16,12 +19,13 @@ function EditTask({ task, onSave, onCancel }) {
       return;
     }
 
-    onSave({
+    await onSave({
       ...task,
       title: title.trim(),
       description: description.trim(),
       status,
-      priority
+      priority,
+      due_date: dueDate || null
     });
   };
 
@@ -75,9 +79,9 @@ function EditTask({ task, onSave, onCancel }) {
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
               >
-                <option value="To Do">To Do</option>
-                <option value="In Progress">In Progress</option>
-                <option value="Completed">Completed</option>
+                <option value="TODO">To Do</option>
+                <option value="IN_PROGRESS">In Progress</option>
+                <option value="DONE">Completed</option>
               </select>
             </div>
 
@@ -87,12 +91,21 @@ function EditTask({ task, onSave, onCancel }) {
                 value={priority}
                 onChange={(e) => setPriority(e.target.value)}
               >
-                <option value="Low">Low</option>
-                <option value="Medium">Medium</option>
-                <option value="High">High</option>
+                <option value="LOW">Low</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="HIGH">High</option>
               </select>
             </div>
 
+          </div>
+
+          <div className="edit-form-group">
+            <label>Due Date</label>
+            <input
+              type="date"
+              value={dueDate}
+              onChange={(e) => setDueDate(e.target.value)}
+            />
           </div>
 
           <div className="edit-modal-actions">
