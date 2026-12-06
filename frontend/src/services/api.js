@@ -1,5 +1,5 @@
 
-const API_URL = "http://127.0.0.1:61710";
+const API_URL = "";;
 
 // Récupérer le token JWT enregistré après la connexion
 function getAuthHeaders() {

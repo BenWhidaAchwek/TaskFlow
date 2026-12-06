@@ -20,11 +20,14 @@ RUN npm run build
 # Étape 7 : utiliser Nginx pour servir le frontend
 FROM nginx:alpine
 
-# Étape 8 : copier les fichiers compilés dans Nginx
+# Étape 8 : copier les fichiers compilés
 COPY --from=build /app/dist /usr/share/nginx/html
 
-# Étape 9 : exposer le port 80
+# Étape 9 : configurer Nginx avec notre proxy API
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+# Étape 10 : exposer le port 80
 EXPOSE 80
 
-# Étape 10 : démarrer Nginx
+# Étape 11 : démarrer Nginx
 CMD ["nginx", "-g", "daemon off;"]
